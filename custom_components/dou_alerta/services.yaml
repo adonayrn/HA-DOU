@@ -1,0 +1,16 @@
+buscar:
+  fields:
+    nome:
+      required: true
+      selector:
+        text:
+    data_inicio:
+      required: true
+      selector:
+        date:
+    data_fim:
+      selector:
+        date:
+    orgao:
+      selector:
+        text:

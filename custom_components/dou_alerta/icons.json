@@ -1,0 +1,35 @@
+{
+  "entity": {
+    "button": {
+      "buscar": {
+        "default": "mdi:magnify"
+      }
+    },
+    "date": {
+      "busca_inicio": {
+        "default": "mdi:calendar-start"
+      },
+      "busca_fim": {
+        "default": "mdi:calendar-end"
+      }
+    },
+    "sensor": {
+      "recentes": {
+        "default": "mdi:newspaper-variant"
+      },
+      "busca_rapida": {
+        "default": "mdi:text-search"
+      }
+    },
+    "text": {
+      "busca_nome": {
+        "default": "mdi:account-search"
+      }
+    }
+  },
+  "services": {
+    "buscar": {
+      "service": "mdi:magnify"
+    }
+  }
+}

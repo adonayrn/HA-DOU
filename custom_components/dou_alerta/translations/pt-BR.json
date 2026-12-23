@@ -1,0 +1,108 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "DOU (Diário Oficial da União)",
+        "description": "As edições vêm do INLABS, serviço gratuito da Imprensa Nacional. Se ainda não tem conta, faça o cadastro em {cadastro}",
+        "data": {
+          "email": "E-mail do INLABS",
+          "senha": "Senha do INLABS",
+          "nomes": "Nomes a procurar",
+          "orgao": "Órgão (opcional)",
+          "notificar": "Avisar em (opcional)",
+          "intervalo_horas": "Verificar a cada (horas)"
+        },
+        "data_description": {
+          "nomes": "Um nome completo por linha, como costuma ser publicado. Maiúsculas e acentos não fazem diferença.",
+          "orgao": "Só avisa se o órgão da publicação tiver este texto. Reduz homônimos, mas ignora publicações de outros órgãos.",
+          "notificar": "Escolha o celular, por exemplo notify.mobile_app_meu_celular. Sem isso, o aviso aparece só no Home Assistant."
+        }
+      },
+      "reconfigure": {
+        "title": "Alterar a busca",
+        "data": {
+          "nomes": "Nomes a procurar",
+          "orgao": "Órgão (opcional)",
+          "notificar": "Avisar em (opcional)",
+          "intervalo_horas": "Verificar a cada (horas)"
+        },
+        "data_description": {
+          "nomes": "Um nome completo por linha, como costuma ser publicado. Maiúsculas e acentos não fazem diferença.",
+          "orgao": "Só avisa se o órgão da publicação tiver este texto. Reduz homônimos, mas ignora publicações de outros órgãos.",
+          "notificar": "Escolha o celular, por exemplo notify.mobile_app_meu_celular. Sem isso, o aviso aparece só no Home Assistant."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Senha do INLABS",
+        "description": "O INLABS recusou a senha guardada. Informe a senha atual.",
+        "data": {
+          "senha": "Senha do INLABS"
+        }
+      }
+    },
+    "error": {
+      "nome_incompleto": "Informe nome e sobrenome.",
+      "invalid_auth": "O INLABS recusou o e-mail ou a senha.",
+      "cannot_connect": "O INLABS não respondeu. Tente de novo em alguns minutos."
+    },
+    "abort": {
+      "already_configured": "Esta conta já está configurada.",
+      "reconfigure_successful": "Busca alterada.",
+      "reauth_successful": "Senha atualizada."
+    }
+  },
+  "entity": {
+    "button": {
+      "buscar": {
+        "name": "Buscar no período"
+      }
+    },
+    "date": {
+      "busca_inicio": {
+        "name": "Busca rápida de"
+      },
+      "busca_fim": {
+        "name": "Busca rápida até"
+      }
+    },
+    "sensor": {
+      "recentes": {
+        "name": "Publicações nos últimos 7 dias",
+        "unit_of_measurement": "publicações"
+      },
+      "busca_rapida": {
+        "name": "Resultado da busca rápida",
+        "unit_of_measurement": "publicações"
+      }
+    },
+    "text": {
+      "busca_nome": {
+        "name": "Busca rápida nome"
+      }
+    }
+  },
+  "services": {
+    "buscar": {
+      "name": "Buscar no Diário Oficial",
+      "description": "Procura um nome no DOU em um período e devolve as publicações.",
+      "fields": {
+        "nome": {
+          "name": "Nome",
+          "description": "Nome a procurar. Acentos e maiúsculas não fazem diferença."
+        },
+        "data_inicio": {
+          "name": "Data inicial",
+          "description": "Primeiro dia do período. O INLABS guarda os últimos 4 meses."
+        },
+        "data_fim": {
+          "name": "Data final",
+          "description": "Último dia do período. Sem ela, vai até hoje."
+        },
+        "orgao": {
+          "name": "Órgão",
+          "description": "Mostra só publicações de órgãos com este texto."
+        }
+      }
+    }
+  }
+}

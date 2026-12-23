@@ -1,0 +1,13 @@
+{
+  "domain": "dou_alerta",
+  "name": "DOU (Diário Oficial da União)",
+  "codeowners": ["@adonayrn"],
+  "config_flow": true,
+  "dependencies": ["persistent_notification"],
+  "documentation": "https://github.com/adonayrn/HA-DOU",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/adonayrn/HA-DOU/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
