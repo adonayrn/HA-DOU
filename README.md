@@ -29,6 +29,7 @@ O e-mail e a senha ficam guardados na configuração do Home Assistant, sem crip
 - Na instalação, lê os últimos 7 dias e avisa só o que saiu no dia. O resto aparece no sensor.
 - Se o Home Assistant ficar desligado, recupera até 30 dias.
 - Os avisos e a busca informam o dia, a seção e a página em que a matéria começa. Em matérias longas, o nome pode estar em uma página seguinte.
+- Algumas edições extras trazem só uma imagem, sem texto. Elas não podem ser pesquisadas e ficam registradas no log.
 - Homônimos geram avisos. O campo **Órgão** ajuda a filtrar, mas vale para todos os nomes e também para a busca rápida do painel.
 - Entrar no site do INLABS com a mesma conta pode encerrar a sessão da integração, e vice-versa. Ela entra de novo sozinha.
 

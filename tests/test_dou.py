@@ -131,7 +131,13 @@ def test_procura():
     r = procurar_no_zip(conteudo, ["Jose Conceicao"], "ministerio da saude")
     assert r == []
     with pytest.raises(DouFormatoError):
-        procurar_no_zip(zipar(), ["x"])
+        procurar_no_zip(zipar("<xml><outro/></xml>"), ["x"])
+
+
+def test_edicao_so_com_imagem(caplog):
+    """Como a extra de 13/12/2026: não há texto, mas não é uma falha."""
+    assert procurar_no_zip(zipar(), ["x"]) == []
+    assert "foto.jpg" in caplog.text
 
 
 def test_pagina():

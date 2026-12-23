@@ -31,6 +31,7 @@ SECOES_EXTRAS = ("DO1E", "DO2E", "DO3E")
 TEMPO_LOGIN = aiohttp.ClientTimeout(total=60)
 TEMPO_DOWNLOAD = aiohttp.ClientTimeout(total=600)
 TAMANHO_TRECHO = 150
+EXTENSOES_IMAGEM = (".jpg", ".jpeg", ".png", ".gif", ".bmp", ".tif", ".tiff")
 
 _RE_TAG_BLOCO = re.compile(r"</?(?:p|br|div|tr|td|th|li|table|h\d)\b[^>]*>", re.I)
 _RE_TAG = re.compile(r"<[^>]+>")
@@ -130,7 +131,15 @@ def procurar_no_zip(
     materias = 0
     try:
         with zipfile.ZipFile(io.BytesIO(conteudo)) as arquivo:
-            for membro in arquivo.namelist():
+            membros = [m for m in arquivo.namelist() if not m.endswith("/")]
+            if membros and all(m.lower().endswith(EXTENSOES_IMAGEM) for m in membros):
+                # Algumas edições extras trazem só a imagem da página, sem texto.
+                _LOGGER.warning(
+                    "Edição do DOU só com imagem, sem texto para pesquisar: %s",
+                    ", ".join(membros),
+                )
+                return []
+            for membro in membros:
                 if not membro.lower().endswith(".xml"):
                     continue
                 try:
