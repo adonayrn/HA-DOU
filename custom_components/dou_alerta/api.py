@@ -67,13 +67,16 @@ class Publicacao:
     tipo: str
     trecho: str
     link: str
-    # Vazia nas publicações guardadas antes de a página existir aqui.
+    # Vazias nas publicações guardadas antes de estes campos existirem.
     pagina: str = ""
+    edicao: str = ""
 
     @property
     def chave(self) -> str:
         """Identifica a publicação para um nome."""
-        return f"{normalizar(self.nome)}|{self.id}"
+        # Uma matéria longa pode citar o nome em mais de uma página.
+        local = f"{self.data}|{self.secao}|{self.pagina}"
+        return f"{normalizar(self.nome)}|{self.id}|{local}"
 
     def como_dict(self) -> dict[str, str]:
         """Converte para dicionário."""
@@ -180,7 +183,11 @@ def _procurar_no_artigo(
     except ValueError as err:
         raise DouFormatoError("Matéria do INLABS sem data reconhecível") from err
     tipo = _texto(artigo.get("artType"))
-    link = artigo.get("pdfPage", "")
+    link = artigo.get("pdfPage", "").strip()
+    if not link.startswith(("http://", "https://")):
+        link = ""
+    # O site do DOU atende por HTTPS, mas o INLABS ainda informa HTTP.
+    link = link.replace("http://pesquisa.in.gov.br/", "https://pesquisa.in.gov.br/")
     return [
         Publicacao(
             id=artigo.get("idMateria") or artigo.get("id") or "",
@@ -191,8 +198,9 @@ def _procurar_no_artigo(
             orgao=orgao,
             tipo=tipo,
             trecho=_trecho(corpo, nome),
-            link=link if link.startswith(("http://", "https://")) else "",
+            link=link,
             pagina=_pagina(artigo, link),
+            edicao=_texto(artigo.get("editionNumber")),
         )
         for nome in nomes
     ]

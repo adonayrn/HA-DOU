@@ -41,10 +41,11 @@ def dia(n=0):
     return dt_util.now().date() - timedelta(days=n)
 
 
-def materia(pk, texto="Nomear <b>MARIA</b> DA&nbsp;SILVA, matrícula 1", n=0, orgao="Ministério da Saúde/Gabinete", pagina="45"):
+def materia(pk, texto="Nomear <b>MARIA</b> DA&nbsp;SILVA, matrícula 1", n=0, orgao="Ministério da Saúde/Gabinete", pagina="45", link=True):
+    pdf = f"http://pesquisa.in.gov.br/imprensa/jsp/visualiza/index.jsp?data=1&amp;pagina={pk}" if link else ""
     return f"""<?xml version="1.0" encoding="UTF-8"?><xml><article id="{pk}9" idMateria="{pk}"
- pubName="DO2" numberPage="{pagina}" artType="Portaria" pubDate="{dia(n):%d/%m/%Y}" artCategory="{orgao}"
- pdfPage="http://pesquisa.in.gov.br/imprensa/jsp/visualiza/index.jsp?data=1&amp;pagina={pk}">
+ pubName="DO2" numberPage="{pagina}" editionNumber="236" artType="Portaria" pubDate="{dia(n):%d/%m/%Y}" artCategory="{orgao}"
+ pdfPage="{pdf}">
  <body><Identifica><![CDATA[PORTARIA Nº {pk}]]></Identifica><Ementa/>
  <Texto><![CDATA[<p>{texto}</p>]]></Texto></body></article></xml>"""
 
@@ -303,6 +304,41 @@ async def test_avisa_uma_vez_e_nao_baixa_de_novo(hass, inlabs):
     await esperar(hass)
     assert len(avisos) == 2
     assert estado(hass, entry, "sensor", "recentes").state == "3"
+
+
+async def test_avisos_com_dia_e_link(hass, inlabs):
+    """Cada publicação leva o seu link; sem link, o número da edição."""
+    avisos = async_mock_service(hass, "notify", "zap")
+    base = "https://pesquisa.in.gov.br/imprensa/jsp/visualiza/index.jsp?data=1&pagina="
+    hoje = f"{dia():%d/%m/%Y}"
+    # A mesma matéria em duas páginas gera dois links.
+    inlabs.arquivos[(dia(), "DO2")] = zipar(
+        materia(1), materia(1, pagina="46"), materia(2, link=False)
+    )
+    entry = await iniciar(hass, DADOS | {"notificar": "notify.zap"})
+    textos = [a.data["message"] for a in avisos]
+    assert len(textos) == 3
+    assert all(hoje in t for t in textos)
+    assert textos[0].endswith(f"{base}1") and "página 45" in textos[0]
+    assert textos[1].endswith(f"{base}1") and "página 46" in textos[1]
+    assert textos[2].endswith("Diário Oficial nº 236")
+    painel = persistent_notification._async_get_or_create_notifications(hass)
+    texto = painel[f"{DOMAIN}_1"]["message"]
+    assert texto.count(hoje) == 3
+    assert texto.count(f"]({base}1)") == 2
+    assert "PORTARIA Nº 2 (Diário Oficial nº 236)" in texto
+
+    # Com muitas, a lista é dividida e nenhum link se perde.
+    avisos.clear()
+    inlabs.arquivos[(dia(), "DO2E")] = zipar(*(materia(n) for n in range(100, 112)))
+    await entry.runtime_data.async_refresh()
+    assert [a.data["title"] for a in avisos] == [
+        "12 publicações no Diário Oficial (1 de 2)",
+        "12 publicações no Diário Oficial (2 de 2)",
+    ]
+    tudo = "\n".join(a.data["message"] for a in avisos)
+    assert all(f"{base}{n}" in tudo for n in range(100, 112))
+    assert tudo.count(hoje) == 12
 
 
 async def test_falhas(hass, inlabs):

@@ -44,6 +44,8 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 MAX_AVISOS_SEPARADOS = 3
+# Acima disso a lista é dividida, para não passar do limite do celular.
+MAX_POR_AVISO = 10
 MAX_LISTA = 50
 
 type DouConfigEntry = ConfigEntry[DouCoordinator]
@@ -75,11 +77,51 @@ def _local(p: Publicacao) -> str:
     return f"{local}, página {p.pagina}" if p.pagina else local
 
 
+def _referencia(p: Publicacao) -> str:
+    """Link da página ou, sem ele, o número do Diário Oficial."""
+    if p.link:
+        return p.link
+    return f"Diário Oficial nº {p.edicao}" if p.edicao else ""
+
+
+def _avisos(novas: list[Publicacao]) -> list[tuple[str, str, str]]:
+    """Monta título, mensagem e link de toque, sempre com o dia e o link no texto."""
+    if len(novas) <= MAX_AVISOS_SEPARADOS:
+        return [
+            (
+                f"{p.nome} no Diário Oficial",
+                "\n".join(
+                    filter(None, (f"{_local(p)}: {p.titulo}", p.orgao, _referencia(p)))
+                ),
+                p.link or "/",
+            )
+            for p in novas
+        ]
+    partes = [
+        novas[i : i + MAX_POR_AVISO] for i in range(0, len(novas), MAX_POR_AVISO)
+    ]
+    titulo = f"{len(novas)} publicações no Diário Oficial"
+    return [
+        (
+            f"{titulo} ({n} de {len(partes)})" if len(partes) > 1 else titulo,
+            "\n\n".join(
+                "\n".join(filter(None, (f"{p.nome}, {_local(p)}", _referencia(p))))
+                for p in parte
+            ),
+            "/",
+        )
+        for n, parte in enumerate(partes, 1)
+    ]
+
+
 def _markdown(publicacoes: list[Publicacao]) -> str:
     linhas = []
     for p in publicacoes[:MAX_LISTA]:
         titulo = p.titulo.replace("[", "(").replace("]", ")")
-        titulo = f"[{titulo}]({p.link})" if p.link else titulo
+        if p.link:
+            titulo = f"[{titulo}]({p.link})"
+        elif p.edicao:
+            titulo = f"{titulo} ({_referencia(p)})"
         linhas.append(f"- **{p.nome}**, {_local(p)}: {titulo}")
     if len(publicacoes) > MAX_LISTA:
         linhas.append(f"\nMais {len(publicacoes) - MAX_LISTA} publicações.")
@@ -232,24 +274,7 @@ class DouCoordinator(DataUpdateCoordinator[list[Publicacao]]):
         servico = self.config_entry.data.get(CONF_NOTIFICAR)
         if not servico:
             return
-        if len(novas) <= MAX_AVISOS_SEPARADOS:
-            avisos = [
-                (
-                    f"{p.nome} no Diário Oficial",
-                    f"{_local(p)}: {p.titulo}\n{p.orgao}",
-                    p.link or "/",
-                )
-                for p in novas
-            ]
-        else:
-            avisos = [
-                (
-                    "Nome encontrado no Diário Oficial",
-                    f"{len(novas)} publicações novas. Veja a lista no Home Assistant.",
-                    "/",
-                )
-            ]
-        for titulo, mensagem, link in avisos:
+        for titulo, mensagem, link in _avisos(novas):
             try:
                 await self.hass.services.async_call(
                     "notify",

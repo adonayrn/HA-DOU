@@ -28,7 +28,8 @@ O e-mail e a senha ficam guardados na configuração do Home Assistant, sem crip
 - Maiúsculas e acentos não fazem diferença. O nome precisa aparecer inteiro.
 - Na instalação, lê os últimos 7 dias e avisa só o que saiu no dia. O resto aparece no sensor.
 - Se o Home Assistant ficar desligado, recupera até 30 dias.
-- Os avisos e a busca informam o dia, a seção e a página em que a matéria começa. Em matérias longas, o nome pode estar em uma página seguinte.
+- Cada publicação encontrada traz o próprio dia, seção, página e link do Diário Oficial. Se não houver link, traz o número da edição.
+- A página é aquela em que a matéria começa. Em matérias longas, o nome pode estar em uma página seguinte.
 - Algumas edições extras trazem só uma imagem, sem texto. Elas não podem ser pesquisadas e ficam registradas no log.
 - Homônimos geram avisos. O campo **Órgão** ajuda a filtrar, mas vale para todos os nomes e também para a busca rápida do painel.
 - Entrar no site do INLABS com a mesma conta pode encerrar a sessão da integração, e vice-versa. Ela entra de novo sozinha.
@@ -58,7 +59,7 @@ cards:
       {% if state_attr(s, 'buscando') %}Buscando...{% else %}
       {% for p in state_attr(s, 'publicacoes') or [] %}
 
-      - {{ p.data }}, {{ p.secao }}, página {{ p.pagina or "não informada" }}: [{{ p.titulo }}]({{ p.link }})
+      - {{ p.data }}, {{ p.secao }}, página {{ p.pagina or "não informada" }}: {% if p.link %}[{{ p.titulo }}]({{ p.link }}){% else %}{{ p.titulo }} (Diário Oficial nº {{ p.edicao }}){% endif %}
       {% endfor %}{% endif %}
 ```
 
@@ -66,4 +67,4 @@ A mesma busca existe como ação, para scripts: `dou_alerta.buscar`, com `nome`,
 
 ## Automações
 
-Cada publicação nova dispara o evento `dou_alerta_nova_publicacao`, com `nome`, `titulo`, `data`, `secao`, `orgao`, `tipo`, `trecho`, `link` e `pagina`.
+Cada publicação nova dispara o evento `dou_alerta_nova_publicacao`, com `nome`, `titulo`, `data`, `secao`, `orgao`, `tipo`, `trecho`, `link`, `pagina` e `edicao` (número do Diário Oficial).
